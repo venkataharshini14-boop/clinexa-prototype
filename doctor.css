@@ -1,0 +1,5 @@
+/* Clinexa Doctor styles */
+@import url("./styles.css");
+
+/* Doctor dashboard hooks */
+.dsec.hidden,.hidden{display:none!important}

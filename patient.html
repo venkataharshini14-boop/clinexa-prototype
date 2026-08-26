@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLINEXA — AI Clinical Intake</title>
+<link rel="stylesheet" href="patient.css">
+</head>
+<body>
+<header>
+  <div class="brand" onclick="goHome()">CLI<span>NEXA</span><div class="tagline">AI-Assisted Clinical Intake Platform</div></div>
+  <nav>
+    <span class="pill" id="sessionPill"></span>
+    <button onclick="goHome()">Home</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ================= LANDING / FIRST PAGE ================= -->
+<section id="landing" class="page active">
+  <div class="hero">
+    <h1>Smart Clinical Intake, <span>before the consultation.</span></h1>
+    <p>CLINEXA helps patients describe symptoms by text or voice in English or Telugu, upload medical reports, and generate a structured AI clinical summary for the doctor.</p>
+    <div class="te-line">క్లినిక్సా రోగులకు వారి లక్షణాలను ఇంగ్లీష్ లేదా తెలుగులో వివరించడానికి సహాయపడుతుంది.</div>
+    <div class="flow">
+      <span>👤 Register/Login</span><span>🎙️ Voice/Text</span><span>🤖 5 AI Questions</span><span>📄 Upload Reports</span><span>🔎 OCR</span><span>🧾 AI Summary</span><span>🩺 Doctor Review</span>
+    </div>
+  </div>
+
+  <div class="rolegrid">
+    <div class="role" onclick="showPage('patientAuth')">
+      <div class="icon">🧑‍🦱</div>
+      <h2>Patient</h2>
+      <div class="te">రోగి</div>
+      <p class="muted">Register or log in, answer 5 quick AI questions in English or Telugu, upload previous reports, and get an AI-generated clinical summary ready for your doctor.</p>
+      <button class="btn primary" style="margin-top:10px">Continue as Patient →</button>
+    </div>
+    <div class="role" onclick="showPage('doctorAuth')">
+      <div class="icon">🩺</div>
+      <h2>Doctor</h2>
+      <div class="te">వైద్యుడు</div>
+      <p class="muted">Log in to view completed patient intakes, AI-generated clinical summaries, uploaded documents and OCR-extracted history in one dashboard.</p>
+      <button class="btn primary" style="margin-top:10px">Continue as Doctor →</button>
+    </div>
+  </div>
+
+  <div class="cards" style="margin-top:26px">
+    <div class="card"><div class="icon">🎙️</div><h3>Voice First</h3><p class="muted">Speak symptoms in English or Telugu. Speech is transcribed and, if needed, auto-translated to English for the doctor.</p></div>
+    <div class="card"><div class="icon">🧠</div><h3>Just 5 Questions</h3><p class="muted">A short, focused AI interview covering the complaint, duration, history, current state and severity — nothing more.</p></div>
+    <div class="card"><div class="icon">🩺</div><h3>Doctor Ready</h3><p class="muted">Every patient's data is saved separately and appears live on the Doctor Dashboard — never overwritten by sample data.</p></div>
+  </div>
+</section>
+
+<!-- ================= PATIENT AUTH ================= -->
+<section id="patientAuth" class="page">
+  <div class="panel">
+    <div class="top"><div><h2>Patient Access</h2><div class="te small" style="color:#5941cc;font-weight:800">రోగి ప్రవేశం</div></div></div>
+    <div class="tabs">
+      <div class="tab on" id="tabRegister" onclick="switchAuthTab('register')">Register <span class="te" style="display:block;font-size:11px">నమోదు</span></div>
+      <div class="tab" id="tabLogin" onclick="switchAuthTab('login')">Login <span class="te" style="display:block;font-size:11px">లాగిన్</span></div>
+    </div>
+
+    <div id="registerForm">
+      <div class="grid">
+        <div><label>Name <span class="te">పేరు</span></label><input id="rName" placeholder="Full name"></div>
+        <div><label>Age <span class="te">వయస్సు</span></label><input id="rAge" type="number" min="1" max="120" placeholder="Age"></div>
+        <div><label>Sex <span class="te">లింగం</span></label><select id="rSex"><option>Male</option><option>Female</option><option>Other</option></select></div>
+        <div><label>Phone Number <span class="te">ఫోన్ నంబర్</span></label><input id="rPhone" placeholder="10-digit phone number"></div>
+        <div><label>Preferred Language <span class="te">ఇష్టపడే భాష</span></label><select id="rLang"><option value="en-IN">English</option><option value="te-IN">Telugu / తెలుగు</option></select></div>
+        <div><label>Create Password <span class="te">పాస్‌వర్డ్ సృష్టించండి</span></label><input id="rPass" type="password" placeholder="Password"></div>
+      </div>
+      <label style="display:flex;gap:8px;align-items:flex-start;font-weight:600;font-size:13px"><input id="consent" type="checkbox" style="width:auto;margin-top:3px"> I consent to CLINEXA storing this demo patient's intake information in this browser for the doctor to review. <span class="te" style="display:block">నేను నా సమాచారాన్ని నిల్వ చేయడానికి అంగీకరిస్తున్నాను.</span></label>
+      <div class="actions"><span></span><button class="btn primary" onclick="registerPatient()">Register &amp; Continue →</button></div>
+    </div>
+
+    <div id="loginForm" class="hidden">
+      <div class="grid">
+        <div><label>Phone Number <span class="te">ఫోన్ నంబర్</span></label><input id="lPhone" placeholder="Registered phone number"></div>
+        <div><label>Password <span class="te">పాస్‌వర్డ్</span></label><input id="lPass" type="password" placeholder="Password"></div>
+      </div>
+      <div class="actions"><span class="small muted">Demo only — data is stored in this browser.</span><button class="btn primary" onclick="loginPatient()">Login &amp; Continue →</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PATIENT FLOW ================= -->
+<section id="patientFlow" class="page">
+  <div class="panel">
+    <div class="top">
+      <div><h2 id="pfPatientName">Patient Intake</h2><div class="muted small" id="pfPatientSub">Complete every step before the AI summary is created.</div></div>
+      <button class="btn light" onclick="goHome()">Exit</button>
+    </div>
+    <div class="steps">
+      <span class="step" id="stepQ">1 · AI Questions <span style="display:block;font-size:10px">ప్రశ్నలు</span></span>
+      <span class="step" id="stepC">2 · Clinical Details <span style="display:block;font-size:10px">వివరాలు</span></span>
+      <span class="step" id="stepU">3 · Upload &amp; OCR <span style="display:block;font-size:10px">అప్‌లోడ్</span></span>
+      <span class="step" id="stepS">4 · AI Summary <span style="display:block;font-size:10px">సారాంశం</span></span>
+    </div>
+
+    <!-- STEP 1: 5 AI QUESTIONS -->
+    <div id="pfQuestions">
+      <div class="interview">
+        <div class="qcount">Question <span id="qNum">1</span> of 5</div>
+        <div class="question" id="qEn"></div>
+        <div class="question-te" id="qTe"></div>
+        <textarea id="qAnswer" placeholder="Type your answer here, or use the microphone below..."></textarea>
+        <div class="voicebar">
+          <button class="mic" id="micBtn" onclick="toggleVoice()">🎙️</button>
+          <select id="qLang" class="langsel">
+            <option value="en-IN">Speak in English</option>
+            <option value="te-IN">Speak in Telugu / తెలుగులో మాట్లాడండి</option>
+          </select>
+          <div class="translate-row"><button class="btn light" onclick="translateCurrent()">🌐 Translate to English</button></div>
+          <div style="flex-basis:100%"><div id="voiceStatus" class="status"><strong>Voice ready.</strong> Click the microphone and speak, or type your answer.</div></div>
+        </div>
+        <div id="translationBox" class="hidden" style="margin-top:12px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px">
+          <div class="small muted" style="font-weight:800;margin-bottom:4px">English translation (used in the clinical summary):</div>
+          <div id="translatedText" style="font-size:14px"></div>
+        </div>
+      </div>
+      <div class="actions"><button class="btn light" onclick="prevQuestion()">← Back</button><button class="btn primary" id="qNextBtn" onclick="nextQuestion()">Next →</button></div>
+    </div>
+
+    <!-- STEP 2: CLINICAL DETAILS -->
+    <div id="pfClinical" class="hidden">
+      <h3>Patient &amp; Clinical Details <span class="te small" style="color:#5941cc">రోగి మరియు వైద్య వివరాలు</span></h3>
+      <div class="grid">
+        <div><label>Blood Group <span class="te">రక్త వర్గం</span></label><select id="cBlood"><option>Unknown</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select></div>
+        <div><label>Height (cm) / Weight (kg) <span class="te">ఎత్తు / బరువు</span></label><div style="display:flex;gap:8px"><input id="cHeight" type="number" placeholder="Height cm"><input id="cWeight" type="number" placeholder="Weight kg"></div></div>
+      </div>
+      <label>Existing Medical Conditions <span class="te">ప్రస్తుతం ఉన్న ఆరోగ్య సమస్యలు</span></label>
+      <textarea id="cConditions" placeholder="e.g. Diabetes, Hypertension, Asthma — or 'None'"></textarea>
+      <label>Current Medications <span class="te">ప్రస్తుతం వాడుతున్న మందులు</span></label>
+      <textarea id="cMeds" placeholder="List any medicines currently being taken"></textarea>
+      <label>Known Allergies <span class="te">తెలిసిన అలర్జీలు</span></label>
+      <textarea id="cAllergies" placeholder="Medicine, food or other allergies — or 'None'"></textarea>
+      <label>Family Medical History <span class="te">కుటుంబ వైద్య చరిత్ర</span></label>
+      <textarea id="cFamily" placeholder="Any significant illness in the family"></textarea>
+      <div class="actions"><button class="btn light" onclick="backTo('pfQuestions','stepQ')">← Back</button><button class="btn primary" onclick="saveClinicalAndNext()">Next → Upload Documents</button></div>
+    </div>
+
+    <!-- STEP 3: UPLOAD + OCR -->
+    <div id="pfUpload" class="hidden">
+      <h3>Upload Previous Medical Documents <span class="te small" style="color:#5941cc">పాత వైద్య పత్రాలను అప్‌లోడ్ చేయండి</span></h3>
+      <p class="muted small">Upload prescriptions, lab reports or scanned documents. Image files (JPG/PNG) are read automatically using on-device OCR; PDFs are logged as attachments for the doctor.</p>
+      <div class="upload">
+        <input id="reportFiles" type="file" multiple accept="image/*,.pdf" onchange="handleFiles()">
+        <p class="small muted">JPG, PNG and PDF supported</p>
+      </div>
+      <div id="fileList" class="filelist"></div>
+      <div class="actions"><button class="btn light" onclick="backTo('pfClinical','stepC')">← Back</button><button class="btn primary" id="createSummaryBtn" onclick="createAISummary()">🧾 Create AI Summary →</button></div>
+    </div>
+
+    <!-- STEP 4: SUMMARY -->
+    <div id="pfSummary" class="hidden">
+      <div id="riskBox"></div><br>
+      <div class="top"><h3 style="margin:0">AI-Generated Clinical Summary <span class="te small" style="display:block;color:#5941cc;font-weight:800">AI-రూపొందించిన సారాంశం</span></h3>
+        <div>
+          <button class="btn light" id="editBtn" onclick="toggleEditSummary()">✏️ Edit</button>
+          <button class="btn successbtn" onclick="saveSummary()">💾 Save</button>
+        </div>
+      </div>
+      <div id="summaryText" class="summary"></div>
+      <textarea id="summaryEditBox" class="summaryedit hidden"></textarea>
+      <div class="actions">
+        <button class="btn light" onclick="backTo('pfUpload','stepU')">← Back</button>
+        <button class="btn primary" onclick="finishIntake()">✅ Save &amp; Send to Doctor</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PATIENT DONE ================= -->
+<section id="patientDone" class="page">
+  <div class="panel" style="text-align:center;padding:50px">
+    <div style="font-size:54px">✅</div>
+    <h2>Intake Completed</h2>
+    <p class="muted">Your clinical summary has been saved and is now visible on the doctor's dashboard.<br><span class="te" style="color:#5941cc;font-weight:700">మీ సమాచారం విజయవంతంగా వైద్యుడికి పంపబడింది.</span></p>
+    <div style="margin-top:20px;display:flex;gap:10px;justify-content:center">
+      <button class="btn light" onclick="goHome()">Back to Home</button>
+      <button class="btn primary" onclick="showPage('patientAuth');switchAuthTab('register')">Start Another Patient Intake</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DOCTOR AUTH ================= -->
+<section id="doctorAuth" class="page">
+  <div class="panel" style="max-width:480px;margin:0 auto">
+    <h2>Doctor Login</h2>
+    <div class="muted small" style="margin-bottom:10px">Demo credentials — any Doctor ID with password <b>clinexa123</b> will work.</div>
+    <label>Doctor ID / Email</label><input id="dUser" placeholder="e.g. dr.rao@clinexa.in">
+    <label>Password</label><input id="dPass" type="password" placeholder="Password">
+    <div class="actions"><span></span><button class="btn primary" onclick="loginDoctor()">Login →</button></div>
+  </div>
+</section>
+
+<!-- ================= DOCTOR DASHBOARD ================= -->
+<section id="doctorDash" class="page">
+  <div class="top" style="margin-bottom:16px"><div><h2 style="margin:0">Doctor Dashboard</h2><div class="muted small" id="docWelcome">Review AI-generated intake summaries before clinical use.</div></div><button class="btn light" onclick="refreshDoctorData()">↻ Refresh</button></div>
+  <div class="dashwrap">
+    <div class="sidebar">
+      <button class="on" data-sec="dsDashboard" onclick="switchDoctorSection('dsDashboard')">📊 Dashboard</button>
+      <button data-sec="dsIntake" onclick="switchDoctorSection('dsIntake')">📥 Patient Intake</button>
+      <button data-sec="dsSummaries" onclick="switchDoctorSection('dsSummaries')">🧾 Clinical Summaries</button>
+      <button data-sec="dsRecords" onclick="switchDoctorSection('dsRecords')">🗂️ Patient Records</button>
+      <button data-sec="dsSettings" onclick="switchDoctorSection('dsSettings')">⚙️ Settings</button>
+    </div>
+    <div>
+      <div id="dsDashboard" class="dsec">
+        <div class="statgrid" id="statGrid"></div>
+        <div class="panel" style="margin-top:16px">
+          <h3 style="margin-top:0">Recent Patient Intakes</h3>
+          <div id="recentList"></div>
+        </div>
+      </div>
+
+      <div id="dsIntake" class="dsec hidden">
+        <div class="panel"><h3 style="margin-top:0">Completed Patient Intakes</h3><div id="intakeList"></div></div>
+      </div>
+
+      <div id="dsSummaries" class="dsec hidden">
+        <div class="panel"><h3 style="margin-top:0">AI Clinical Summaries</h3><div id="summariesList"></div></div>
+      </div>
+
+      <div id="dsRecords" class="dsec hidden">
+        <div class="panel">
+          <div class="top"><h3 style="margin:0">Patient Records</h3></div>
+          <input class="searchbar" id="recordSearch" placeholder="🔍 Search by patient name or ID..." oninput="renderRecordsTable()">
+          <div id="recordsTable"></div>
+        </div>
+      </div>
+
+      <div id="dsSettings" class="dsec hidden">
+        <div class="panel">
+          <h3 style="margin-top:0">Settings</h3>
+          <div class="toggle"><div><b>Email me new intake alerts</b><div class="muted small">Demo toggle — no real email is sent.</div></div><div class="switch on" id="swAlert" onclick="toggleSwitch('swAlert')"><i></i></div></div>
+          <div class="toggle"><div><b>Show risk flags on dashboard</b><div class="muted small">Highlight AI-detected red-flag patterns.</div></div><div class="switch on" id="swRisk" onclick="toggleSwitch('swRisk')"><i></i></div></div>
+          <div class="toggle"><div><b>Default patient language: Telugu</b><div class="muted small">Pre-select Telugu on the registration form.</div></div><div class="switch" id="swTelugu" onclick="toggleSwitch('swTelugu')"><i></i></div></div>
+          <div class="actions"><button class="btn danger" onclick="clearAllDemoData()">🗑️ Clear All Demo Data</button><span></span></div>
+        </div>
+      </div>
+
+      <div id="recordDetailWrap" class="hidden"></div>
+    </div>
+  </div>
+</section>
+
+</main>
+<footer>CLINEXA • AI Clinical Intake Prototype • Built for Smart India Hackathon • Demo data stays in this browser</footer>
+<div id="toast" class="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
+
+<script src="patient.js"></script>
+</body>
+</html>
